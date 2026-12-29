@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>המנעולן שלך — מנעולן בהאזור שלך</title>
+<meta name="description" content="מנעולן מוסמך, מנעולן מוסמך בהאזור שלך. פריצת דלתות ורכבים ללא נזק, החלפת צילינדרים, התקנת דלתות. שירות 24/7.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120b06; --ink:#f6ecd6; --muted:#cdb287; --gold:#d9a441; --gold2:#f0c56e;
+  --line:rgba(217,164,65,.32);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip;max-width:100%}
+body{background:radial-gradient(120% 90% at 70% 15%,#2a1b0e 0%,var(--bg) 62%);
+  color:var(--ink);font-family:'Rubik',sans-serif;line-height:1.75;font-weight:400}
+h1,h2,h3,.serif{font-family:'Rubik',sans-serif}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--gold);color:#241505}
+
+/* fixed photoreal backdrop (dimmed) under the WebGL canvas; brightens if 3D fails */
+.backdrop{position:fixed;inset:0;z-index:0;overflow:hidden}
+.backdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  filter:brightness(.30) saturate(.75) blur(4px);transform:scale(1.07);transition:opacity 1.2s ease}
+.backdrop img.on{opacity:.5}
+body.no3d .backdrop img.on{opacity:.85;filter:brightness(.52) saturate(.9) blur(1px)}
+#gl{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none;touch-action:auto}
+/* vignette + film grain above canvas, below text */
+.fx{position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:
+    radial-gradient(95% 75% at 50% 42%,transparent 42%,rgba(5.0,2,.62) 100%),
+    linear-gradient(to top,rgba(10,6,3,.66),transparent 30%),
+    linear-gradient(to bottom,rgba(10,6,3,.5),transparent 20%)}
+.fx::after{content:"";position:absolute;inset:-40px;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* chrome */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:18px clamp(18px,5vw,64px);pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{font-family:'Rubik',sans-serif;font-weight:900;font-size:1.45rem;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.brand span{color:var(--gold2)}
+.top a.call{border:1px solid var(--line);border-radius:999px;padding:9px 22px;font-weight:500;direction:ltr;
+  background:rgba(18,11,6,.55);backdrop-filter:blur(8px);transition:border-color .3s,background .3s}
+.top a.call:hover{border-color:var(--gold);background:rgba(40,26,12,.7)}
+.rail{position:fixed;left:26px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;
+  align-items:center;gap:14px;pointer-events:none}
+.rail .track{width:1px;height:150px;background:rgba(217,164,65,.25);position:relative;overflow:hidden}
+.rail .fill{position:absolute;inset:0;background:var(--gold2);transform-origin:top;transform:scaleY(0)}
+.rail .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);transition:background .4s}
+.rail .dot.on{background:var(--gold2)}
+@media(max-width:900px){.rail{display:none}}
+
+/* sections / panels */
+main{position:relative;z-index:4;pointer-events:none;overflow-x:clip}
+main a{pointer-events:auto}
+section{position:relative;overflow-x:clip;min-height:128svh;display:flex;align-items:center;
+  padding:110px clamp(20px,6vw,84px)}
+section.hero{min-height:118svh}
+section.finale{min-height:126svh;align-items:flex-end;padding-bottom:14svh}
+section.flip{justify-content:flex-end}
+.panel{position:relative;width:min(620px,46vw);padding:clamp(10px,2vw,24px)}
+.panel::before{content:"";position:absolute;inset:-80px -100px;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(11,7,3,.68),rgba(11,7,3,.30) 62%,transparent)}
+.panel>*{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.panel.in>*{opacity:1;transform:none}
+body.nojs .panel>*{opacity:1;transform:none}
+.kicker{color:var(--gold2);letter-spacing:.34em;font-size:.78rem;font-weight:700;margin-bottom:18px}
+.kicker::after{content:"";display:block;width:52px;height:1px;background:var(--gold);margin-top:14px;opacity:.8}
+h1{font-size:clamp(4.2rem,7.6vw,7.1rem);line-height:1.05;font-weight:900;letter-spacing:-.01em;
+  text-shadow:0 6px 44px rgba(0,0,0,.65)}
+h2{font-size:clamp(3.7rem,6.9vw,6.3rem);line-height:1.05;font-weight:900;text-shadow:0 6px 44px rgba(0,0,0,.65);letter-spacing:-.01em}
+h1 em,h2 em{font-style:normal;color:var(--gold2)}
+.stage{color:var(--gold2);letter-spacing:.4em;font-size:.78rem;font-weight:700;margin-bottom:20px;
+  display:flex;align-items:center;gap:16px}
+.stage::after{content:"";flex:0 0 54px;height:1px;background:var(--gold);opacity:.75}
+.lead{margin-top:22px;font-size:clamp(1.05rem,1.5vw,1.22rem);color:#f0e1c4;line-height:1.85;
+  text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.body{margin-top:22px;max-width:35em;color:#eadbb9;font-size:1.08rem;line-height:1.85;
+  text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.chip{border:1px solid var(--line);background:rgba(18,11,6,.55);backdrop-filter:blur(6px);
+  border-radius:999px;padding:7px 16px;font-size:.93rem;font-weight:400}
+.chip b{color:var(--gold2);font-weight:700}
+.cta{display:flex;flex-wrap:wrap;gap:13px;margin-top:32px}
+.btn{display:inline-block;border-radius:999px;padding:15px 36px;font-weight:700;font-size:1.05rem;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#241505;box-shadow:0 14px 34px rgba(217,164,65,.30)}
+.btn-gold:hover{box-shadow:0 18px 42px rgba(217,164,65,.45)}
+.btn-ghost{border:1px solid var(--line);background:rgba(18,11,6,.5);backdrop-filter:blur(6px)}
+.btn-ghost:hover{border-color:var(--gold)}
+.rows{margin-top:28px;border-top:1px solid rgba(217,164,65,.22)}
+.row{display:flex;gap:18px;align-items:baseline;padding:13px 2px;border-bottom:1px solid rgba(217,164,65,.22)}
+.row .rn{font-family:'Rubik',sans-serif;color:var(--gold);font-weight:700;font-size:.95rem;min-width:2em}
+.row h3{font-size:1.28rem;font-weight:700;color:#f7ecd2;line-height:1.3}
+.row p{color:#dcc9a4;font-size:.97rem;line-height:1.65;margin-top:2px}
+.stats{display:flex;gap:clamp(24px,4vw,52px);flex-wrap:wrap;margin-top:32px}
+.stat b{display:block;font-family:'Rubik',sans-serif;font-weight:900;font-size:clamp(2.3rem,4vw,3.4rem);
+  color:var(--gold2);line-height:1;direction:ltr;text-align:right}
+.stat span{color:var(--muted);font-size:.92rem}
+.bigphone{display:inline-block;margin-top:28px;font-family:'Rubik',sans-serif;font-weight:900;
+  font-size:clamp(2.5rem,5.4vw,4.3rem);color:var(--gold2);direction:ltr;line-height:1.1;
+  text-shadow:0 10px 40px rgba(217,164,65,.35)}
+.finale .sub{color:var(--muted);margin-top:16px;font-size:1.02rem;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.scroll-hint{position:absolute;bottom:34px;left:clamp(64px,7vw,110px);color:var(--muted);
+  font-size:.8rem;letter-spacing:.32em;font-weight:500}
+.scroll-hint i{display:block;width:1px;height:44px;background:linear-gradient(var(--gold),transparent);
+  margin-top:10px;animation:drip 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+footer{position:relative;z-index:4;border-top:1px solid rgba(217,164,65,.2);
+  padding:30px clamp(20px,6vw,84px) 44px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:rgba(13,8,4,.78);backdrop-filter:blur(10px)}
+.stickybar{position:fixed;bottom:0;inset-inline:0;z-index:60;display:none;grid-template-columns:1fr 1fr;gap:1px;
+  background:rgba(11,7,3,.94);backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom)}
+.stickybar a{text-align:center;padding:17px 8px;font-weight:700;font-size:1.05rem}
+.stickybar .c{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#241505}
+.stickybar .w{background:#1c3822;color:#c9f0d2}
+
+/* ---------- MOBILE PRIMARY: object large on top, text below, never overlapping ---------- */
+@media(max-width:760px){
+  .stickybar{display:grid}
+  .top{padding:14px 18px}
+  .top a.call{display:none}
+  .brand{font-size:1.25rem}
+  section,section.hero,section.finale{align-items:flex-end;justify-content:center;
+    min-height:138svh;padding:42svh 18px 118px}
+  section.hero{min-height:130svh;padding-top:40svh}
+  section.finale{min-height:140svh;padding-bottom:132px}
+  .panel{width:100%;max-width:560px;padding:8px 2px 0}
+  .panel::before{inset:-46px -30px;background:radial-gradient(closest-side,rgba(11,7,3,.82),rgba(11,7,3,.45) 62%,transparent)}
+  h1{font-size:clamp(2.9rem,13.5vw,3.6rem)}
+  h2{font-size:clamp(2.55rem,11.5vw,3.2rem)}
+  .lead{font-size:1.02rem;margin-top:16px}
+  .body{font-size:1rem;margin-top:16px}
+  .stage{margin-bottom:14px;letter-spacing:.3em}
+  .kicker{letter-spacing:.26em;margin-bottom:12px}
+  .chips{margin-top:20px;gap:7px}
+  .chip{font-size:.86rem;padding:6px 13px}
+  .cta{margin-top:24px}
+  .btn{padding:14px 30px;font-size:1rem}
+  .rows{margin-top:22px}
+  .row{padding:11px 2px}
+  .row h3{font-size:1.14rem}
+  .stats{gap:26px;margin-top:24px}
+  .stat b{font-size:2.15rem}
+  .bigphone{font-size:clamp(2.2rem,11vw,2.9rem);margin-top:20px}
+  .scroll-hint{display:none}
+  footer{padding-bottom:118px;font-size:.84rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-hint i{animation:none}
+  .btn{transition:none}
+  .panel>*{opacity:1;transform:none;transition:none}
+  .backdrop img{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <img id="bg-hero"  class="on" src="assets/hero.jpg"  alt="">
+  <img id="bg-tools" src="assets/tools.jpg" alt="">
+  <img id="bg-door"  src="assets/door.jpg"  alt="">
+</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">המנעולן <span>מנעולים</span></div>
+  <a class="call" href="tel:+972500000000">050-000-0000</a>
+</header>
+
+<nav class="rail" aria-hidden="true">
+  <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  <div class="track"><div class="fill" id="railFill"></div></div>
+</nav>
+
+<main>
+  <!-- 01 HERO · brass euro cylinder + steel key, large, immediately visible -->
+  <section class="hero" data-bg="bg-hero">
+    <div class="panel">
+      <div class="stage">שלב 01 · המפתח מתקרב</div>
+      <div class="kicker">מנעולן מוסמך · האזור שלך</div>
+      <h1>הדלת ננעלה?<br><em>הדלת נפתחת.</em></h1>
+      <p class="lead">אני מנעולן מוסמך, מנעולן מוסמך מהאזור שלך. שנים של ניסיון, שירות מסביב לשעון — פריצת דלתות ורכבים ללא נזק, החלפת צילינדרים והתקנת דלתות, בכל שעה.</p>
+      <div class="chips">
+        <span class="chip">★ <b>5.0</b> באיזי · ביקורות לקוחות</span>
+        <span class="chip"><b>14</b> שנות ניסיון</span>
+        <span class="chip">שירות <b>24/7</b></span>
+        <span class="chip">מורשה ומוסמך <b>רב־בריח</b></span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-gold" href="tel:+972500000000">חייגו עכשיו</a>
+        <a class="btn btn-ghost" href="https://wa.me/972500000000" target="_blank" rel="noopener">הודעת וואטסאפ</a>
+      </div>
+    </div>
+    <div class="scroll-hint">גללו — המפתח בדרך<i></i></div>
+  </section>
+
+  <!-- 02 · key inserts, pin stacks explode in macro -->
+  <section class="flip" data-bg="bg-tools">
+    <div class="panel">
+      <div class="stage">שלב 02 · הפינים מתרוממים</div>
+      <h2>פין אחר <em>פין.</em></h2>
+      <p class="body">ככה נראית פריצה ללא נזק מבפנים. נתקעתם מחוץ לבית, לרכב או מול כספת? פריצת כל סוגי הדלתות והמנעולים — בלי לשבור, בלי להרוס. תושב העיר שמכיר את האזור שלך על כל חלקיה, ומגיע מהר, בכל שעה, שבעה ימים בשבוע.</p>
+      <div class="rows">
+        <div class="row"><span class="rn">א</span><div><h3>פריצת דלתות</h3><p>פריצת כל סוגי הדלתות ללא נזק — בית, דירה ועסק.</p></div></div>
+        <div class="row"><span class="rn">ב</span><div><h3>פריצת רכבים</h3><p>פריצת כל סוגי הרכבים במהירות, בלי לפגוע ברכב.</p></div></div>
+        <div class="row"><span class="rn">ג</span><div><h3>מנעולים וכספות</h3><p>פריצת כל סוגי המנעולים והתקנת מנעול כספת עליון.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · pins settle, plug + key turn: unlocked -->
+  <section data-bg="bg-hero">
+    <div class="panel">
+      <div class="stage">שלב 03 · הסיבוב</div>
+      <h2>סיבוב אחד —<br><em>נפתח.</em></h2>
+      <p class="body">צילינדרים ומנעולים: עברתם דירה? איבדתם מפתח? החלפה והתקנה של צילינדרים ופרזול לכל סוגי הדלתות, בידיים של מנעולן מורשה ומוסמך רב־בריח.</p>
+      <div class="rows">
+        <div class="row"><span class="rn">א</span><div><h3>התקנה והחלפת צילינדרים</h3><p>צילינדר חדש, מפתח חדש — והבית שוב רק שלכם.</p></div></div>
+        <div class="row"><span class="rn">ב</span><div><h3>פרזול ומנעול כספת עליון</h3><p>החלפת פרזול לכל סוגי הדלתות והתקנת מנעול עליון.</p></div></div>
+        <div class="row"><span class="rn">ג</span><div><h3>כיווני דלתות</h3><p>דלת שנסגרת חלק, בלי טריקה ובלי מאבק.</p></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>14</b><span>שנות ניסיון</span></div>
+        <div class="stat"><b>24/7</b><span>שירות חירום</span></div>
+        <div class="stat"><b>5.0</b><span>דירוג איזי · ביקורות לקוחות</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · key withdraws, rolls to show its teeth -->
+  <section class="flip" data-bg="bg-door">
+    <div class="panel">
+      <div class="stage">שלב 04 · הדלת</div>
+      <h2>דלתות <em>שנפתחות יפה</em></h2>
+      <p class="body">מהדלת הראשונה שרואים ועד הממ״ד: התקנת דלתות כניסה מעוצבות, דלתות פנים ודלתות ממ״ד תקניות — כולל כיוונים והפיכת כיוון פתיחה.</p>
+      <div class="rows">
+        <div class="row"><span class="rn">א</span><div><h3>דלתות כניסה מעוצבות</h3><p>התקנה מלאה, עם פרזול וצילינדר תואמים.</p></div></div>
+        <div class="row"><span class="rn">ב</span><div><h3>דלתות פנים</h3><p>התקנה וכיוון לפתיחה חלקה ושקטה.</p></div></div>
+        <div class="row"><span class="rn">ג</span><div><h3>דלתות ממ״ד תקניות</h3><p>התקנת דלתות ממ״ד תקניות וכיווני דלתות קיימות.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 FINALE · wooden door swings open, warm light spills beside the CTA -->
+  <section class="finale" data-bg="bg-hero">
+    <div class="panel">
+      <div class="stage">שלב 05 · האור נכנס</div>
+      <div class="kicker">האזור שלך · 24 שעות ביממה</div>
+      <h2>והאור <em>נכנס.</em></h2>
+      <a class="bigphone" href="tel:+972500000000">050-000-0000</a>
+      <p class="sub">נעולים בחוץ? שיחה אחת וזה נפתח.<br>המנעולן שלך · מנעולן מוסמך · שירות חירום בהאזור שלך</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="tel:+972500000000">חייגו עכשיו</a>
+        <a class="btn btn-ghost" href="https://wa.me/972500000000" target="_blank" rel="noopener">וואטסאפ</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>המנעולן שלך · האזור שלך · <span dir="ltr">050-000-0000</span></span>
+  <span>קונספט דמו לא רשמי — הצעת עיצוב</span>
+</footer>
+
+<nav class="stickybar">
+  <a class="c" href="tel:+972500000000">חייגו עכשיו</a>
+  <a class="w" href="https://wa.me/972500000000" target="_blank" rel="noopener">וואטסאפ</a>
+</nav>
+
+<script>
+/* Reveals + backdrop + rail: IntersectionObserver, fully independent of WebGL.
+   Native scroll only — no scroll-jacking, no pinning, no touch traps. */
+(function(){
+  var panels = document.querySelectorAll('.panel');
+  panels.forEach(function(p){
+    Array.prototype.forEach.call(p.children, function(el, i){
+      el.style.transitionDelay = (i * 70) + 'ms';
+    });
+  });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.16, rootMargin:'0px 0px -6% 0px'});
+    panels.forEach(function(p){ io.observe(p); });
+
+    var dots = document.querySelectorAll('.rail .dot');
+    var secs = document.querySelectorAll('main section');
+    var io2 = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var i = Array.prototype.indexOf.call(secs, e.target);
+        document.querySelectorAll('.backdrop img').forEach(function(img){
+          img.classList.toggle('on', img.id === e.target.dataset.bg);
+        });
+        dots.forEach(function(d, j){ d.classList.toggle('on', j === i); });
+        window.__dorBg = e.target.dataset.bg;
+      });
+    }, {rootMargin:'-46% 0px -46% 0px'});
+    secs.forEach(function(s){ io2.observe(s); });
+  }else{
+    panels.forEach(function(p){ p.classList.add('in'); });
+  }
+  window.__dorBg = 'bg-hero';
+  /* If the 3D module never boots (CDN/WebGL), brighten the photo backdrop. */
+  setTimeout(function(){ if(!window.__dor3d) document.body.classList.add('no3d'); }, 5000);
+})();
+</script>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = () => innerWidth <= 760;
+const canvas = document.getElementById('gl');
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
+}catch(e){ document.body.classList.add('no3d'); throw e; }
+window.__dor3d = true;
+
+const pixelRatio = () => Math.min(devicePixelRatio || 1, isMobile() ? 1.5 : 2);
+renderer.setPixelRatio(pixelRatio());
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.10;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x140d07);
+scene.fog = new THREE.FogExp2(0x140d07, 0.016);
+const camera = new THREE.PerspectiveCamera(33, innerWidth/innerHeight, .1, 80);
+camera.position.set(0, .15, 7.9);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+if('environmentIntensity' in scene) scene.environmentIntensity = .42;
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+/* ================= procedural PBR maps (canvas) ================= */
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function cnv(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+function tex(c, srgb, rx=1, ry=1){
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.anisotropy = maxAniso; if(srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/* Brushed metal: fine horizontal streaks, scratches, patina blotches, grime speckle.
+   Returns colour (near-white multiplier) + roughness + bump sharing one pattern. */
+function brushedMaps({roughBase=88, patina=.5, streaks=1150, warm=1}={}){
+  const W=768, H=384;
+  const [cc,cx]=cnv(W,H), [rc,rx]=cnv(W,H), [bc,bx]=cnv(W,H);
+  cx.fillStyle='#f6efe2'; cx.fillRect(0,0,W,H);
+  rx.fillStyle='rgb('+roughBase+','+roughBase+','+roughBase+')'; rx.fillRect(0,0,W,H);
+  bx.fillStyle='#808080'; bx.fillRect(0,0,W,H);
+  for(let i=0;i<streaks;i++){                       // brushing
+    const y=rnd()*H, x=rnd()*W-200, len=120+rnd()*700, a=.03+rnd()*.13, dark=rnd()>.5;
+    cx.strokeStyle=dark?('rgba(120,88,44,'+a+')'):('rgba(255,250,238,'+a+')');
+    rx.strokeStyle=dark?('rgba(210,210,210,'+(a*.9)+')'):('rgba(30,30,30,'+(a*.9)+')');
+    bx.strokeStyle=dark?('rgba(40,40,40,'+(a*.8)+')'):('rgba(215,215,215,'+(a*.8)+')');
+    const lw=rnd()<.92?1:2;
+    [cx,rx,bx].forEach(g=>{ g.lineWidth=lw; g.beginPath(); g.moveTo(x,y); g.lineTo(x+len,y+(rnd()-.5)*2); g.stroke(); });
+  }
+  for(let i=0;i<46*patina+8;i++){                   // patina / oxidation blotches
+    const x=rnd()*W, y=rnd()*H, r=18+rnd()*130;
+    let g=cx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba('+(92*warm|0)+',62,30,'+(.04+rnd()*.11)+')'); g.addColorStop(1,'rgba(92,62,30,0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,r,0,7); cx.fill();
+    g=rx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(235,235,235,'+(.08+rnd()*.14)+')'); g.addColorStop(1,'rgba(235,235,235,0)');
+    rx.fillStyle=g; rx.beginPath(); rx.arc(x,y,r,0,7); rx.fill();
+  }
+  for(let i=0;i<70;i++){                            // scratches, some bright (fresh wear)
+    const x=rnd()*W, y=rnd()*H, ang=(rnd()-.5)*.9, len=20+rnd()*220, bright=rnd()>.55;
+    cx.strokeStyle=bright?'rgba(255,246,220,.5)':'rgba(70,48,22,.45)';
+    rx.strokeStyle=bright?'rgba(20,20,20,.6)':'rgba(220,220,220,.5)';
+    bx.strokeStyle='rgba(30,30,30,.55)';
+    [cx,rx,bx].forEach(g=>{ g.lineWidth=bright?1:1.4; g.beginPath(); g.moveTo(x,y);
+      g.lineTo(x+Math.cos(ang)*len, y+Math.sin(ang)*len); g.stroke(); });
+  }
+  for(let i=0;i<2600;i++){                          // grime speckle
+    const x=rnd()*W, y=rnd()*H, a=rnd()*.08;
+    cx.fillStyle='rgba(52,36,18,'+a+')'; cx.fillRect(x,y,1.6,1.6);
+    bx.fillStyle='rgba(60,60,60,'+a+')'; bx.fillRect(x,y,1.6,1.6);
+  }
+  return {map:tex(cc,true,1.7,1.7), roughnessMap:tex(rc,false,1.7,1.7), bumpMap:tex(bc,false,1.7,1.7)};
+}
+/* Wood: vertical grain colour + height, normal derived by Sobel. */
+function woodMaps(){
+  const W=768, H=768;
+  const [cc,cx]=cnv(W,H), [hc,hx]=cnv(W,H), [rc,rx]=cnv(W,H);
+  const base=cx.createLinearGradient(0,0,W,0);
+  base.addColorStop(0,'#4a2c17'); base.addColorStop(.5,'#5b3820'); base.addColorStop(1,'#452a16');
+  cx.fillStyle=base; cx.fillRect(0,0,W,H);
+  hx.fillStyle='#808080'; hx.fillRect(0,0,W,H);
+  rx.fillStyle='#8c8c8c'; rx.fillRect(0,0,W,H);
+  for(let i=0;i<185;i++){                           // grain lines, wavy vertical
+    const x0=rnd()*W, amp=2+rnd()*9, per=140+rnd()*420, ph=rnd()*7, dark=rnd()>.32;
+    const a=.05+rnd()*.22;
+    cx.strokeStyle=dark?('rgba(28,15,6,'+a+')'):('rgba(214,160,102,'+(a*.75)+')');
+    hx.strokeStyle=dark?('rgba(40,40,40,'+(a*1.5)+')'):('rgba(205,205,205,'+a+')');
+    rx.strokeStyle='rgba(200,200,200,'+(a*.5)+')';
+    [cx,hx,rx].forEach(g=>{ g.lineWidth=rnd()<.85?1:2.4; g.beginPath();
+      for(let y=0;y<=H;y+=16){ const x=x0+Math.sin(y/per*6.28+ph)*amp; y===0?g.moveTo(x,y):g.lineTo(x,y); } g.stroke(); });
+  }
+  for(let i=0;i<7;i++){                             // knots
+    const x=rnd()*W, y=rnd()*H;
+    for(let r=26;r>2;r-=4){
+      cx.strokeStyle='rgba(30,16,6,'+(.12+ (26-r)*.012)+')'; cx.lineWidth=2;
+      cx.beginPath(); cx.ellipse(x,y,r*.62,r,0,0,7); cx.stroke();
+      hx.strokeStyle='rgba(50,50,50,.35)'; hx.beginPath(); hx.ellipse(x,y,r*.62,r,0,0,7); hx.stroke();
+    }
+  }
+  for(let i=0;i<5000;i++){                          // pores
+    cx.fillStyle='rgba(20,10,4,'+(rnd()*.25)+')';
+    cx.fillRect(rnd()*W, rnd()*H, 1.3, 3+rnd()*7);
+  }
+  /* height -> normal */
+  const src=hx.getImageData(0,0,W,H).data;
+  const NW=W>>1, NH=H>>1;
+  const [nc,nx]=cnv(NW,NH); const out=nx.createImageData(NW,NH);
+  const hv=(x,y)=>src[(((y+H)%H)*W+((x+W)%W))*4]/255;
+  for(let y=0;y<NH;y++)for(let x=0;x<NW;x++){
+    const dx=(hv(x*2-2,y*2)-hv(x*2+2,y*2))*2.2, dy=(hv(x*2,y*2-2)-hv(x*2,y*2+2))*2.2;
+    const inv=1/Math.hypot(dx,dy,1), o=(y*NW+x)*4;
+    out.data[o]=(dx*inv*.5+.5)*255; out.data[o+1]=(dy*inv*.5+.5)*255;
+    out.data[o+2]=(inv*.5+.5)*255; out.data[o+3]=255;
+  }
+  nx.putImageData(out,0,0);
+  return {map:tex(cc,true), normalMap:tex(nc), roughnessMap:tex(rc), bumpMap:tex(hc)};
+}
+/* Plug face: radial brushing, engraved ticks + index dot. */
+function plugFaceMap(){
+  const S=512, [c,x]=cnv(S,S);
+  x.fillStyle='#e8d9ba'; x.fillRect(0,0,S,S);
+  for(let r=8;r<260;r+=2){
+    x.strokeStyle='rgba('+(rnd()>.5?'110,80,40':'255,248,230')+','+(.05+rnd()*.16)+')';
+    x.lineWidth=1; x.beginPath(); x.arc(256,256,r,0,7); x.stroke();
+  }
+  for(let i=0;i<26;i++){ const x0=rnd()*S,y0=rnd()*S,r=10+rnd()*70;
+    const g=x.createRadialGradient(x0,y0,0,x0,y0,r);
+    g.addColorStop(0,'rgba(96,64,30,'+(.08+rnd()*.16)+')'); g.addColorStop(1,'rgba(96,64,30,0)');
+    x.fillStyle=g; x.beginPath(); x.arc(x0,y0,r,0,7); x.fill(); }
+  x.strokeStyle='rgba(74,50,20,.75)'; x.lineWidth=3;
+  x.beginPath(); x.arc(256,256,228,0,7); x.stroke();
+  x.lineWidth=1.6; x.beginPath(); x.arc(256,256,196,0,7); x.stroke();
+  x.fillStyle='rgba(74,50,20,.85)';
+  for(let i=0;i<60;i++){ const a=i/60*Math.PI*2, r1=i%5?212:204;
+    x.save(); x.translate(256+Math.cos(a)*r1,256+Math.sin(a)*r1); x.rotate(a);
+    x.fillRect(0,-1,14,2); x.restore(); }
+  x.fillStyle='rgba(150,72,30,.95)';
+  x.beginPath(); x.arc(256,66,13,0,7); x.fill();
+  return tex(c,true);
+}
+/* Engraved side plate. */
+function plateMap(){
+  const [c,x]=cnv(512,256);
+  x.fillStyle='#e2d2ae'; x.fillRect(0,0,512,256);
+  for(let i=0;i<550;i++){ const y=rnd()*256;
+    x.strokeStyle='rgba('+(rnd()>.5?'110,80,40':'255,248,230')+','+(.04+rnd()*.12)+')';
+    x.beginPath(); x.moveTo(0,y); x.lineTo(512,y+(rnd()-.5)*3); x.stroke(); }
+  x.strokeStyle='rgba(80,54,22,.8)'; x.lineWidth=3; x.strokeRect(14,14,484,228);
+  x.fillStyle='rgba(72,48,18,.92)'; x.textAlign='center';
+  x.font='700 74px Georgia,serif'; x.fillText('DOR',256,118);
+  x.font='700 34px Georgia,serif'; x.fillText('· 5 PIN · IL ·',256,182);
+  return tex(c,true);
+}
+function radialSprite(inner, outer){
+  const [c,x]=cnv(128,128);
+  const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,inner); g.addColorStop(1,outer);
+  x.fillStyle=g; x.fillRect(0,0,128,128);
+  return tex(c);
+}
+
+const brassMaps  = brushedMaps({roughBase:96,  patina:.65});
+const brassPolM  = brushedMaps({roughBase:52,  patina:.30, streaks:1350});
+const steelMaps  = brushedMaps({roughBase:66,  patina:.07, streaks:1450, warm:.4});
+const wood       = woodMaps();
+
+function phys(o){ return new THREE.MeshPhysicalMaterial(o); }
+const M = {
+  brass:     phys({color:0x99702a, metalness:1, roughness:1, ...brassMaps, bumpScale:.12,
+                   envMapIntensity:.95}),
+  brassFace: phys({color:0xa37a33, metalness:1, roughness:1, ...brassMaps, bumpScale:.10,
+                   envMapIntensity:1.0}),
+  brassPol:  phys({color:0xc79a4b, metalness:1, roughness:1, ...brassPolM, bumpScale:.07,
+                   clearcoat:.35, clearcoatRoughness:.3, envMapIntensity:1.1}),
+  brassDark: phys({color:0x8a652e, metalness:1, roughness:1, ...brassMaps, bumpScale:.14,
+                   envMapIntensity:.8}),
+  copper:    phys({color:0xb06a3e, metalness:1, roughness:1, ...brassPolM, bumpScale:.06, envMapIntensity:1.05}),
+  steel:     phys({color:0xa6a9ae, metalness:1, roughness:1, ...steelMaps, bumpScale:.06,
+                   envMapIntensity:1.0}),
+  steelEdge: phys({color:0xd9dde2, metalness:1, roughness:.22, ...steelMaps, bumpScale:.04, envMapIntensity:1.25}),
+  steelDark: phys({color:0x55585e, metalness:1, roughness:1, ...steelMaps, bumpScale:.08, envMapIntensity:.85}),
+  plugFace:  phys({color:0xc79a4b, metalness:1, roughness:.42, map:plugFaceMap(),
+                   bumpMap:brassPolM.bumpMap, bumpScale:.05, clearcoat:.3, clearcoatRoughness:.35, envMapIntensity:1.1}),
+  plate:     phys({color:0xae843c, metalness:1, roughness:.5, map:plateMap(),
+                   bumpMap:brassMaps.bumpMap, bumpScale:.06, envMapIntensity:.95}),
+  plateFlip: null,
+  black:     new THREE.MeshStandardMaterial({color:0x0d05.0, metalness:.25, roughness:.85}),
+  wood:      phys({color:0xffffff, metalness:0, roughness:1, ...wood, bumpScale:.5,
+                   normalScale:new THREE.Vector2(.6,.6),
+                   clearcoat:.28, clearcoatRoughness:.5, envMapIntensity:.55}),
+  woodDark:  phys({color:0x9a7a5c, metalness:0, roughness:1, ...wood, bumpScale:.45,
+                   normalScale:new THREE.Vector2(.55,.55),
+                   clearcoat:.15, clearcoatRoughness:.6, envMapIntensity:.45}),
+};
+{ const fm=M.plate.map.clone(); fm.wrapS=THREE.RepeatWrapping; fm.repeat.x=-1; fm.needsUpdate=true;
+  M.plateFlip=M.plate.clone(); M.plateFlip.map=fm; }
+function mesh(geo, mat, x=0, y=0, z=0){
+  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z);
+  m.castShadow=true; m.receiveShadow=true; return m;
+}
+const cylX=(r,len,seg=44)=>{ const g=new THREE.CylinderGeometry(r,r,len,seg); g.rotateZ(-Math.PI/2); return g; };
+const cylZ=(r,len,seg=40)=>{ const g=new THREE.CylinderGeometry(r,r,len,seg); g.rotateX(Math.PI/2); return g; };
+function torusYZ(r,tube,x,y=0,z=0,arc){
+  const g=new THREE.TorusGeometry(r,tube,14,60,arc);
+  if(arc) g.rotateZ(Math.PI/2-arc/2);
+  g.rotateY(Math.PI/2);
+  return mesh(g,M.brassDark,x,y,z);
+}
+function screw(r=.062){
+  const g=new THREE.Group();
+  g.add(mesh(cylZ(r,.045,28),M.steelDark));
+  const dome=mesh(new THREE.SphereGeometry(r,28,16),M.steel,0,0,.012); dome.scale.z=.45; g.add(dome);
+  const s1=mesh(new THREE.BoxGeometry(r*1.5,r*.34,.02),M.black,0,0,.038);
+  const s2=mesh(new THREE.BoxGeometry(r*.34,r*1.5,.02),M.black,0,0,.038);
+  s1.castShadow=s2.castShadow=false; g.add(s1,s2);
+  g.rotation.z=rnd()*3;
+  return g;
+}
+
+/* ================= lights ================= */
+const keyLight=new THREE.DirectionalLight(0xffdfae,3.0);
+keyLight.position.set(5.5,7,4.5); keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(isMobile()?1024:2048,isMobile()?1024:2048);
+keyLight.shadow.camera.left=-5; keyLight.shadow.camera.right=5;
+keyLight.shadow.camera.top=5; keyLight.shadow.camera.bottom=-5;
+keyLight.shadow.camera.near=1; keyLight.shadow.camera.far=22;
+keyLight.shadow.bias=-0.0002; keyLight.shadow.normalBias=.025;
+scene.add(keyLight);
+const rim=new THREE.PointLight(0xffa64d,150,0,2); rim.position.set(-7.5,3,-4); scene.add(rim);
+const fill=new THREE.PointLight(0xaec4ff,26,0,2); fill.position.set(6.5,-2.5,5.5); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffe8c4,0x1a1008,.45));
+
+/* ================= dimmed photoreal backdrop inside the scene =================
+   (so bloom composites over it; CSS photo remains the pre-3D / no-3D layer) */
+const bgPlanes={};
+{
+  const loader=new THREE.TextureLoader();
+  [['bg-hero','assets/hero.jpg',-9.4],['bg-tools','assets/tools.jpg',-9.3],['bg-door','assets/door.jpg',-9.2]]
+  .forEach(([id,src,z])=>{
+    const t=loader.load(src); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=maxAniso;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+      new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:id==='bg-hero'?.30:0,
+        color:0x50402a,fog:false,depthWrite:false}));
+    m.position.z=z; m.renderOrder=-10; scene.add(m); bgPlanes[id]=m;
+  });
+}
+function layoutBackdrop(camZ){
+  const aspect=innerWidth/innerHeight, imgAspect=16/9;
+  Object.values(bgPlanes).forEach(m=>{
+    const dist=camZ-m.position.z, h=2*dist*Math.tan(camera.fov*Math.PI/360)*1.12;
+    m.scale.set(h*aspect,h,1);
+    const t=m.material.map;
+    if(aspect<imgAspect){ t.repeat.set(aspect/imgAspect,1); t.offset.set((1-aspect/imgAspect)/2,0); }
+    else{ t.repeat.set(1,imgAspect/aspect); t.offset.set(0,(1-imgAspect/aspect)/2); }
+  });
+}
+
+/* ================================================================
+   THE LOCK — authentic euro profile: round barrel (axis X, centre
+   y=.32) pinching into a narrow stem. Front face +X, key along X.
+   ================================================================ */
+const AXIS_Y=.32;
+const rig=new THREE.Group(), inner=new THREE.Group();
+inner.position.x=-.95; rig.add(inner); scene.add(rig);
+
+{ /* housing: extruded euro profile, face/side materials differ (edge wear) */
+  const s=new THREE.Shape();
+  s.moveTo(-.33,-1.18);
+  s.absarc(0,-1.18,.33,Math.PI,Math.PI*2,false);           // rounded stem bottom
+  s.lineTo(.33,-.08);
+  s.quadraticCurveTo(.34,.30,.80,.52);                     // shoulder out to barrel
+  s.absarc(0,AXIS_Y,.86,Math.atan2(.52-AXIS_Y,.80),Math.PI-Math.atan2(.52-AXIS_Y,.80),false);
+  s.quadraticCurveTo(-.34,.30,-.33,-.08);
+  s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:2.06,bevelEnabled:true,bevelThickness:.05,
+    bevelSize:.045,bevelSegments:4,curveSegments:44});
+  g.translate(0,0,-1.03); g.rotateY(Math.PI/2);            // extrusion -> X axis
+  inner.add(mesh(g,[M.brassFace,M.brass]));
+}
+/* barrel grooves + wear rings */
+[-.82,.78].forEach(x=>inner.add(torusYZ(.862,.016,x,AXIS_Y,0,Math.PI*1.15)));
+inner.add(torusYZ(.862,.028,-1.02,AXIS_Y,0,Math.PI*1.15));
+/* back cap + screws */
+inner.add(mesh(cylX(.56,.07),M.brassDark,-1.10,AXIS_Y,0));
+[[.34,.34],[-.34,.34],[.34,-.34],[-.34,-.34]].forEach(([dy,z])=>{
+  const sc=screw(.055); sc.position.set(-1.15,AXIS_Y+dy,z); sc.rotation.y=-Math.PI/2; inner.add(sc);
+});
+/* stem side plates (engraved), cam window, fixing-screw hole */
+[1,-1].forEach(side=>{
+  const plate=mesh(new THREE.BoxGeometry(1.08,.62,.025),[M.brassDark,M.brassDark,M.brassDark,M.brassDark,M.plate,M.plateFlip],-.38,-.62,side*.345);
+  inner.add(plate);
+  [[-.82,-.40],[.06,-.40],[-.82,-.84],[.06,-.84]].forEach(([x,y])=>{
+    const sc=screw(.05); sc.position.set(x,y,side*.365); if(side<0)sc.rotation.y=Math.PI; inner.add(sc);
+  });
+  const hole=mesh(cylZ(.125,.05,32),M.black,-.55,-1.18,side*.34); inner.add(hole);
+  const ring=mesh(new THREE.TorusGeometry(.125,.02,14,40),M.brassPol,-.55,-1.18,side*.355); inner.add(ring);
+});
+/* cam: rotates with the plug, lobe sweeps in the stem cut-out */
+const cam=new THREE.Group(); cam.position.set(.52,-.60,0); inner.add(cam);
+{
+  const slot=mesh(new THREE.BoxGeometry(.52,.72,.66),M.black,.52,-.62,0); slot.castShadow=false; inner.add(slot);
+  cam.add(mesh(cylX(.34,.34,48),M.steelDark));
+  const lobe=mesh(new THREE.BoxGeometry(.32,.55,.30),M.steelDark,0,-.42,0); cam.add(lobe);
+  const lobeTip=mesh(cylX(.15,.32,32),M.steel,0,-.68,0); cam.add(lobeTip);
+  cam.add(mesh(cylX(.11,.42,28),M.brassDark));
+  [-.19,.19].forEach(x=>cam.add(torusYZ(.22,.02,x,0,0)));
+}
+/* top channel the pin stacks rise from */
+{
+  const ch=mesh(new THREE.BoxGeometry(1.72,.14,.36),M.black,0,1.13,0); ch.castShadow=false; inner.add(ch);
+  [-.20,.20].forEach(z=>inner.add(mesh(new THREE.BoxGeometry(1.78,.05,.05),M.brassDark,0,1.16,z)));
+}
+/* lifting top shell (barrel cover) with edge rails + set screws */
+const shell=new THREE.Group(); inner.add(shell);
+{
+  const arc=1.9, r=.5.0;
+  const g=new THREE.CylinderGeometry(r,r,1.80,48,1,true,Math.PI/2-arc/2,arc);
+  g.rotateZ(Math.PI/2);
+  const cover=mesh(g,phys({color:0xa37a33,metalness:1,roughness:1,...brassMaps,bumpScale:.10,
+    envMapIntensity:1.0,side:THREE.DoubleSide}),0,AXIS_Y,0);
+  shell.add(cover);
+  [Math.PI/2-arc/2,Math.PI/2+arc/2].forEach(th=>{
+    const y=AXIS_Y+r*Math.sin(th), z=r*Math.cos(th);
+    shell.add(mesh(cylX(.032,1.84,20),M.brassPol,0,y,z));
+  });
+  [-.72,.72].forEach(x=>{
+    const sc=screw(.055); sc.position.set(x,AXIS_Y+r+.01,0); sc.rotation.x=-Math.PI/2; shell.add(sc);
+  });
+  [-.90,.90].forEach(x=>{ const t=torusYZ(r,.024,x,AXIS_Y,0,arc); t.material=M.brassPol; shell.add(t); });
+}
+/* front collar: lathe profile + knurling */
+{
+  const pts=[[.50,0],[.63,.0],[.67,.05],[.67,.13],[.62,.18],[.56,.20],[.50,.20]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  const g=new THREE.LatheGeometry(pts,56); g.rotateZ(-Math.PI/2);
+  inner.add(mesh(g,M.brassPol,1.06,AXIS_Y,0));
+  const knurl=new THREE.InstancedMesh(new THREE.BoxGeometry(.10,.035,.035),M.brassDark,56);
+  const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(), v=new THREE.Vector3(), one=new THREE.Vector3(1,1,1);
+  for(let i=0;i<56;i++){
+    const a=i/56*Math.PI*2;
+    e.set(a,0,0); q.setFromEuler(e);
+    v.set(1.155,AXIS_Y+Math.cos(a)*.672,Math.sin(a)*.672);
+    m4.compose(v,q,one); knurl.setMatrixAt(i,m4);
+  }
+  knurl.castShadow=true; inner.add(knurl);
+}
+/* plug: polished barrel, engraved face, keyway — rotates to unlock */
+const plug=new THREE.Group(); plug.position.y=AXIS_Y; inner.add(plug);
+{
+  plug.add(mesh(cylX(.515,.62,56),M.brassPol,1.02,0,0));
+  plug.add(torusYZ(.515,.022,1.30,0,0));
+  const face=mesh(new THREE.CircleGeometry(.515,56),M.plugFace,1.335,0,0);
+  face.rotation.y=Math.PI/2; plug.add(face);
+  const kw1=mesh(cylX(.125,.05,32),M.black,1.325,.15,0);
+  const kw2=mesh(new THREE.BoxGeometry(.05,.56,.155),M.black,1.325,-.13,0);
+  kw1.castShadow=kw2.castShadow=false; plug.add(kw1,kw2);
+  const lip=mesh(new THREE.TorusGeometry(.155,.018,12,40),M.brassDark,1.34,.15,0);
+  lip.rotation.y=Math.PI/2; plug.add(lip);
+}
+
+/* five pin stacks: key pin + spool driver + spring */
+const PIN_X=[-.64,-.32,0,.32,.64];
+const PIN_LEN=[.42,.32,.48,.36,.44];
+const pinMats=[M.copper,M.brassPol,M.steel,M.copper,M.brassPol];
+const springGeo=(()=>{
+  const pts=[],turns=8,r=.068;
+  for(let i=0;i<=turns*14;i++){ const t=i/(turns*14),a=t*turns*Math.PI*2;
+    pts.push(new THREE.Vector3(Math.cos(a)*r,t,Math.sin(a)*r)); }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),190,.0145,7,false);
+})();
+const pins=PIN_X.map((x,i)=>{
+  const g=new THREE.Group(); g.position.x=x; inner.add(g);
+  const bore=mesh(new THREE.CylinderGeometry(.115,.115,.06,28),M.black,x,1.16,0);
+  bore.castShadow=false; inner.add(bore);
+  const keyPin=new THREE.Group(); g.add(keyPin);
+  const tipG=new THREE.ConeGeometry(.088,.17,28); tipG.rotateX(Math.PI);
+  keyPin.add(mesh(tipG,pinMats[i],0,.085,0));
+  keyPin.add(mesh(new THREE.CylinderGeometry(.088,.088,PIN_LEN[i],28),pinMats[i],0,.17+PIN_LEN[i]/2,0));
+  const collar=mesh(new THREE.TorusGeometry(.080,.017,12,32),M.brassDark,0,.17+PIN_LEN[i],0);
+  collar.rotation.x=Math.PI/2; keyPin.add(collar);
+  const driverG=new THREE.Group(); g.add(driverG);
+  const spool=[[0.001,-.15],[.088,-.15],[.088,-.07],[.058,-.03],[.058,.05],[.088,.09],[.088,.15],[0.001,.15]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  driverG.add(mesh(new THREE.LatheGeometry(spool,36),M.steelDark));
+  const cap=mesh(new THREE.SphereGeometry(.07,24,14),M.steel,0,.16,0); driverG.add(cap);
+  const spring=mesh(springGeo,M.steel); g.add(spring);
+  return {keyPin,driverG,spring,len:PIN_LEN[i]};
+});
+
+/* ================================================================
+   THE KEY — nickel-steel, extruded blade with real teeth cuts,
+   milled grooves, stamped bow. Origin at tip, teeth face down.
+   ================================================================ */
+const key=new THREE.Group(); inner.add(key);
+{
+  const TOOTH_X=[.21,.53,.85,1.17,1.49], TOOTH_D=[.30,.17,.36,.21,.32];
+  const s=new THREE.Shape();
+  s.moveTo(.16,.26); s.lineTo(2.30,.26); s.lineTo(2.30,-.30);
+  for(let i=TOOTH_X.length-1;i>=0;i--){
+    const cx=TOOTH_X[i],w=.088,d=TOOTH_D[i];
+    s.lineTo(cx+w,-.30); s.lineTo(cx+w*.42,-.30+d); s.lineTo(cx-w*.42,-.30+d); s.lineTo(cx-w,-.30);
+  }
+  s.lineTo(.12,-.30); s.lineTo(0,-.02); s.closePath();
+  const bladeG=new THREE.ExtrudeGeometry(s,{depth:.085,bevelEnabled:true,bevelThickness:.016,
+    bevelSize:.016,bevelSegments:2});
+  bladeG.translate(0,0,-.0425);
+  key.add(mesh(bladeG,[M.steel,M.steelEdge]));            // bright worn edges
+  [.058,-.058].forEach(z=>{                                // milled grooves
+    const gr=mesh(new THREE.BoxGeometry(1.78,.06,.014),M.steelDark,1.06,.11,z);
+    gr.castShadow=false; key.add(gr);
+    const gr2=mesh(new THREE.BoxGeometry(1.78,.035,.014),M.steelDark,1.06,-.02,z);
+    gr2.castShadow=false; key.add(gr2);
+  });
+  /* shoulder stops + collar */
+  [.20,-.20].forEach(y=>key.add(mesh(new THREE.BoxGeometry(.10,.16,.13),M.steel,2.33,y,0)));
+  key.add(mesh(cylX(.30,.15,56),M.steel,2.44,0,0));
+  const cr=mesh(new THREE.TorusGeometry(.30,.028,16,56),M.steelEdge,2.52,0,0);
+  cr.rotation.y=Math.PI/2; key.add(cr);
+  /* neck + stamped oval bow */
+  const neck=new THREE.Shape();
+  neck.moveTo(2.50,.19); neck.lineTo(2.86,.34); neck.lineTo(2.86,-.34); neck.lineTo(2.50,-.19); neck.closePath();
+  const neckG=new THREE.ExtrudeGeometry(neck,{depth:.12,bevelEnabled:true,bevelThickness:.028,
+    bevelSize:.028,bevelSegments:2});
+  neckG.translate(0,0,-.06); key.add(mesh(neckG,[M.steel,M.steelEdge]));
+  const bow=new THREE.Shape(); bow.absellipse(0,0,.60,.52,0,Math.PI*2,false);
+  const hole=new THREE.Path(); hole.absellipse(0,0,.36,.295,0,Math.PI*2,true);
+  bow.holes.push(hole);
+  const bowG=new THREE.ExtrudeGeometry(bow,{depth:.12,bevelEnabled:true,bevelThickness:.032,
+    bevelSize:.032,bevelSegments:3,curveSegments:48});
+  bowG.translate(0,0,-.06);
+  key.add(mesh(bowG,[M.steel,M.steelEdge],3.32,0,0));
+  [.085,-.085].forEach(z=>{                                // stamped rings on bow faces
+    const ring=mesh(new THREE.TorusGeometry(.44,.013,10,56),M.steel,3.32,0,z);
+    ring.scale.set(1.18,1,1); key.add(ring);
+  });
+}
+const KEY_IN_X=-.85;                                       // tip position when inserted
+
+/* ================================================================
+   THE DOOR — finale: wood slab on hinges swings open inward,
+   warm interior light spills out beside the CTA.
+   ================================================================ */
+const doorGroup=new THREE.Group(); scene.add(doorGroup);
+const doorHinge=new THREE.Group(); doorGroup.add(doorHinge);
+let spill, floorPool, doorLight, interior;
+{
+  /* frame jambs + head + brass threshold */
+  [-1.38,1.38].forEach(x=>doorGroup.add(mesh(new THREE.BoxGeometry(.26,4.95,.40),M.woodDark,x,0,0)));
+  doorGroup.add(mesh(new THREE.BoxGeometry(3.02,.26,.40),M.woodDark,0,2.48,0));
+  doorGroup.add(mesh(new THREE.BoxGeometry(3.02,.14,.56),M.brassDark,0,-2.48,.06));
+  [-1.38,1.38].forEach(x=>[-2.1,0,2.1].forEach(y=>{
+    const sc=screw(.05); sc.position.set(x,y,.21); doorGroup.add(sc);
+  }));
+  /* warm interior glow behind the opening (HDR colour feeds the bloom) */
+  const [gc,gx]=cnv(256,512);
+  const grad=gx.createRadialGradient(128,300,20,128,300,380);
+  grad.addColorStop(0,'#fff3d0'); grad.addColorStop(.45,'#ffd488'); grad.addColorStop(1,'#b06a28');
+  gx.fillStyle=grad; gx.fillRect(0,0,256,512);
+  gx.fillStyle='rgba(90,45,10,.35)';
+  gx.fillRect(0,430,256,82); gx.fillRect(30,120,14,310); gx.fillRect(212,120,14,310);
+  interior=new THREE.Mesh(new THREE.PlaneGeometry(2.55,4.75),
+    new THREE.MeshBasicMaterial({map:tex(gc,true),transparent:true,opacity:0,fog:false}));
+  interior.material.color.setRGB(1.9,1.45,.95);
+  interior.position.z=-.85; doorGroup.add(interior);
+  /* slab: plank grooves + recessed panels with moulding */
+  doorHinge.position.set(-1.25,0,0);
+  const slab=mesh(new THREE.BoxGeometry(2.5,4.72,.17),M.wood,1.25,0,0);
+  doorHinge.add(slab);
+  for(let i=1;i<5;i++){
+    const gr=mesh(new THREE.BoxGeometry(.022,4.72,.02),M.black,i*.5,0,.088);
+    gr.castShadow=false; doorHinge.add(gr);
+  }
+  [[1.25,1.42,1.72,1.30],[1.25,-.18,1.72,1.02],[1.25,-1.58,1.72,1.18]].forEach(([x,y,w,h])=>{
+    doorHinge.add(mesh(new THREE.BoxGeometry(w,h,.045),M.woodDark,x,y,.095));
+    doorHinge.add(mesh(new THREE.BoxGeometry(w-.26,h-.26,.05),M.wood,x,y,.105));
+    [[0,h/2-.06,w,.05],[0,-h/2+.06,w,.05]].forEach(([dx,dy,bw,bh])=>
+      doorHinge.add(mesh(new THREE.BoxGeometry(bw,bh,.07),M.woodDark,x+dx,y+dy,.11)));
+    [[-w/2+.06,0],[w/2-.06,0]].forEach(([dx,dy])=>
+      doorHinge.add(mesh(new THREE.BoxGeometry(.05,h,.07),M.woodDark,x+dx,y+dy,.11)));
+  });
+  /* long brass pull handle + escutcheon */
+  [0.95,-0.95].forEach(dy=>{
+    doorHinge.add(mesh(cylZ(.075,.16,28),M.brassPol,2.18,dy,.16));
+    const sc=screw(.042); sc.position.set(2.18,dy,.25); doorHinge.add(sc);
+  });
+  doorHinge.add(mesh(new THREE.CylinderGeometry(.042,.042,2.15,24),M.brassPol,2.18,0,.30));
+  [.95,-.95].forEach(dy=>doorHinge.add(mesh(new THREE.SphereGeometry(.058,20,14),M.brassPol,2.18,dy,.30)));
+  const esc=mesh(new THREE.BoxGeometry(.20,.78,.035),M.brassPol,2.18,-1.55,.10); doorHinge.add(esc);
+  doorHinge.add(mesh(cylZ(.085,.06,32),M.brassDark,2.18,-1.42,.13));
+  doorHinge.add(mesh(cylZ(.038,.07,20),M.black,2.18,-1.42,.14));
+  /* hinges */
+  [-1.7,0,1.7].forEach(y=>{
+    doorHinge.add(mesh(new THREE.CylinderGeometry(.055,.055,.42,20),M.brassDark,0,y,.02));
+    doorHinge.add(mesh(new THREE.BoxGeometry(.16,.34,.03),M.brassDark,.10,y,.10));
+  });
+  doorGroup.visible=false;
+  /* light spill: vertical sheet + floor pool, additive */
+  const spillTex=radialSprite('rgba(255,216,150,.95)','rgba(255,170,70,0)');
+  spill=new THREE.Mesh(new THREE.PlaneGeometry(3.1,4.9),
+    new THREE.MeshBasicMaterial({map:spillTex,transparent:true,opacity:0,depthWrite:false,
+      blending:THREE.AdditiveBlending,fog:false}));
+  spill.position.z=-.30; doorGroup.add(spill);
+  floorPool=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.6),
+    new THREE.MeshBasicMaterial({map:spillTex,transparent:true,opacity:0,depthWrite:false,
+      blending:THREE.AdditiveBlending,fog:false}));
+  floorPool.rotation.x=-Math.PI/2; floorPool.position.set(0,-2.52,1.15); doorGroup.add(floorPool);
+  doorLight=new THREE.PointLight(0xffbe6e,0,0,2);
+  doorLight.position.set(0,.2,-1.4); doorGroup.add(doorLight);
+}
+
+/* atmosphere: halo, soft dust sprites, contact shadow, shadow catcher */
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:radialSprite('rgba(255,190,95,.85)','rgba(225,145,45,0)'),
+  transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}));
+glow.scale.set(7.6,7.6,1); glow.position.z=-2.4; scene.add(glow);
+
+function dustLayer(n,size,opacity){
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*16; pos[i*3+1]=(Math.random()-.5)*9; pos[i*3+2]=(Math.random()-.5)*5-.5; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xecc987,size,map:radialSprite('rgba(255,230,190,1)','rgba(255,230,190,0)'),
+    transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+  scene.add(p); return p;
+}
+const dustA=dustLayer(isMobile()?170:340,.075,.42);
+const dustB=dustLayer(isMobile()?80:150,.16,.20);
+
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.0),
+  new THREE.MeshBasicMaterial({map:radialSprite('rgba(0,0,0,.85)','rgba(0,0,0,0)'),
+    transparent:true,opacity:.5,depthWrite:false}));
+contact.rotation.x=-Math.PI/2; contact.position.y=-2.12; scene.add(contact);
+const shadowPlane=new THREE.Mesh(new THREE.PlaneGeometry(34,16),new THREE.ShadowMaterial({opacity:.26}));
+shadowPlane.rotation.x=-Math.PI/2; shadowPlane.position.y=-2.14;
+shadowPlane.receiveShadow=true; scene.add(shadowPlane);
+
+/* ================= post: subtle bloom on desktop, off on small screens ================= */
+let composer=null, bloom=null;
+function buildComposer(){
+  const wantBloom=!isMobile() && innerWidth>900;
+  if(wantBloom && !composer){
+    try{
+      composer=new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene,camera));
+      bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.34,.55,.82);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+    }catch(e){ composer=null; }
+  }
+  if(composer){
+    composer.setPixelRatio(pixelRatio());
+    composer.setSize(innerWidth,innerHeight);
+  }
+}
+buildComposer();
+
+/* ================================================================
+   JOURNEY — native scroll + damped lerp through keyframe poses.
+   No pinning, no scroll-jacking: scrollY maps to progress, the
+   render loop eases the pose toward it (frame-rate independent).
+   x/y/scale desktop; my = mobile Y offset (object rides on top).
+   ================================================================ */
+const P=Math.PI;
+const KEYS=[
+ /* p     x     y    my   scale rotY    rotX camZ gap  roll  shell pin  plug doorIn door glow */
+ {p:0.00,x:-1.75,y: 0.00,my:1.52,s:.86,rotY:P+.68,rotX:.05,camZ:7.9,gap:.95,roll:0,   shell:0,pin:0,  plug:0,   doorIn:0,door:0,glow:.34},
+ {p:0.12,x:-1.78,y: 0.00,my:1.52,s:.88,rotY:P+.42,rotX:.05,camZ:7.5,gap:0,  roll:0,   shell:0,pin:.10,plug:0,   doorIn:0,door:0,glow:.42},
+ {p:0.24,x: 1.62,y:-0.28,my:1.58,s:.98,rotY:2*P-.40,rotX:.15,camZ:6.5,gap:0,roll:0,  shell:.6,pin:.5, plug:0,   doorIn:0,door:0,glow:.46},
+ {p:0.36,x: 1.55,y:-0.44,my:1.52,s:1.02,rotY:2*P-.22,rotX:.17,camZ:6.2,gap:0,roll:0, shell:1,pin:1,  plug:0,   doorIn:0,door:0,glow:.50},
+ {p:0.47,x:-1.90,y: 0.00,my:1.52,s:.94,rotY:P+.55,rotX:.06,camZ:7.4,gap:0,  roll:0,   shell:0,pin:.12,plug:0,   doorIn:0,door:0,glow:.48},
+ {p:0.56,x:-1.95,y: 0.02,my:1.52,s:.96,rotY:P+.44,rotX:.05,camZ:7.2,gap:0,  roll:0,   shell:0,pin:.12,plug:1.15,doorIn:0,door:0,glow:.58},
+ {p:0.66,x: 1.95,y:-0.06,my:1.60,s:.89,rotY:2*P-.46,rotX:.08,camZ:7.7,gap:.40,roll:0, shell:0,pin:.05,plug:0,   doorIn:0,door:0,glow:.46},
+ {p:0.76,x: 1.90,y:-0.02,my:1.58,s:.87,rotY:2*P-.66,rotX:.10,camZ:8.1,gap:1.35,roll:P,shell:0,pin:0,  plug:0,   doorIn:0,door:0,glow:.44},
+ {p:0.86,x:-2.30,y:-0.45,my:1.35,s:.62,rotY:P+.60,rotX:.06,camZ:7.8,gap:.85,roll:2*P-.6,shell:0,pin:0,plug:0,  doorIn:.45,door:0,glow:.52},
+ {p:0.94,x:-2.45,y:-0.60,my:1.30,s:.56,rotY:P+.50,rotX:.05,camZ:7.6,gap:0,  roll:2*P, shell:0,pin:.10,plug:.55,doorIn:1,door:.25,glow:.62},
+ {p:1.00,x:-2.45,y:-0.62,my:1.28,s:.54,rotY:P+.44,rotX:.05,camZ:7.5,gap:0,  roll:2*P, shell:0,pin:.10,plug:1.05,doorIn:1,door:1,glow:.80},
+];
+const FIELDS=['x','y','my','s','rotY','rotX','camZ','gap','roll','shell','pin','plug','doorIn','door','glow'];
+const clamp01=v=>Math.min(1,Math.max(0,v));
+const smoother=v=>{ v=clamp01(v); return v*v*v*(v*(v*6-15)+10); };
+function poseAt(p,out){
+  let a=KEYS[0], b=KEYS[KEYS.length-1];
+  for(let i=0;i<KEYS.length-1;i++) if(p>=KEYS[i].p && p<=KEYS[i+1].p){ a=KEYS[i]; b=KEYS[i+1]; break; }
+  const t=smoother((p-a.p)/Math.max(1e-6,b.p-a.p));
+  FIELDS.forEach(f=>out[f]=a[f]+(b[f]-a[f])*t);
+  return out;
+}
+const pose=poseAt(0,{});            /* hero pose applied before first frame — never offscreen */
+let targetP=0, currentP=0;
+const railFill=document.getElementById('railFill');
+function readScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  targetP=max>0?clamp01(scrollY/max):0;
+  if(railFill) railFill.style.transform='scaleY('+targetP+')';
+}
+addEventListener('scroll',readScroll,{passive:true});
+readScroll(); currentP=targetP;     /* deep-link / reload mid-page starts in the right pose */
+
+let mouseX=0,mouseY=0,mTX=0,mTY=0;
+if(!RM && matchMedia('(pointer:fine)').matches){
+  addEventListener('pointermove',e=>{
+    mTX=(e.clientX/innerWidth-.5)*2; mTY=(e.clientY/innerHeight-.5)*2;
+  },{passive:true});
+}
+
+function layoutPins(shellLift,pinPhase){
+  const shellY=shellLift*1.02;
+  shell.position.y=shellY;
+  shell.position.x=-shellLift*.14;
+  shell.rotation.z=shellLift*.05;
+  pins.forEach((pn,i)=>{
+    const lift=smoother(pinPhase*1.7-i*.18);
+    const keyBottom=.30+lift*(1.02+i*.05);             // rises clear of the barrel
+    pn.keyPin.position.y=keyBottom;
+    const keyTop=keyBottom+.17+pn.len;
+    const driverY=keyTop+.05+lift*.34;                 // gap opens: exploded stack
+    pn.driverG.position.y=driverY;
+    const springBottom=driverY+.17;
+    pn.spring.position.y=springBottom;
+    pn.spring.scale.y=Math.max(.07,1.24+shellY+lift*.42-springBottom);
+  });
+}
+
+function resize(){
+  renderer.setPixelRatio(pixelRatio());
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  buildComposer();
+  readScroll();
+}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+const clock=new THREE.Clock();
+function frame(){
+  requestAnimationFrame(frame);
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  const mobile=isMobile();
+  /* damped scroll follow (exponential, frame-rate independent) */
+  currentP+=(targetP-currentP)*(1-Math.exp(-dt*(RM?14:4.6)));
+  if(Math.abs(targetP-currentP)<.00004) currentP=targetP;
+  poseAt(currentP,pose);
+  mouseX+=(mTX-mouseX)*(1-Math.exp(-dt*3.2));
+  mouseY+=(mTY-mouseY)*(1-Math.exp(-dt*3.2));
+
+  const camZ=pose.camZ*(mobile?1.14:1);
+  const visH=2*camZ*Math.tan(camera.fov*Math.PI/360);
+  const visW=visH*camera.aspect;
+  /* width-fit: the whole assembly (cylinder + key) always fits the frame */
+  const maxHalf=mobile?visW*.445:visW/2-Math.abs(pose.x)*.92;
+  const fitW=maxHalf/(2.30+pose.gap*.28);
+  const sc=Math.min(pose.s*(mobile?.75:.94),fitW);
+  const bob=RM?0:Math.sin(t*.85)*.045;
+  rig.position.x=mobile?pose.x*.10:pose.x;
+  rig.position.y=(mobile?pose.my:pose.y)+bob;
+  rig.scale.setScalar(sc);
+  rig.rotation.y=pose.rotY+(RM?0:mouseX*.14);
+  rig.rotation.x=pose.rotX+(RM?0:mouseY*.06);
+  rig.rotation.z=RM?0:Math.sin(t*.55)*.010;
+
+  inner.position.x=-(0.98+pose.gap*.5);
+  key.position.x=KEY_IN_X+pose.gap;
+  key.position.y=AXIS_Y+pose.gap*.13+(RM?0:Math.sin(t*1.25)*.018*pose.gap);
+  key.rotation.set(pose.plug+pose.roll,0,pose.gap*.07);
+  plug.rotation.x=pose.plug;
+  cam.rotation.x=pose.plug;
+  layoutPins(pose.shell,pose.pin);
+
+  /* finale door */
+  doorGroup.visible=pose.doorIn>.01;
+  if(doorGroup.visible){
+    doorGroup.position.set(mobile?0:-1.50,(mobile?1.28:-.12),-2.75+pose.doorIn*1.0);
+    doorGroup.scale.setScalar((mobile?.52:.92)*(.92+pose.doorIn*.08));
+    doorHinge.rotation.y=pose.door*1.92;
+    interior.material.opacity=pose.door;
+    spill.material.opacity=pose.door*.85;
+    floorPool.material.opacity=pose.door*.55;
+    doorLight.intensity=pose.door*130;
+  }
+  glow.position.x=rig.position.x; glow.position.y=rig.position.y;
+  glow.material.opacity=pose.glow*.38+pose.door*.14;
+  contact.position.x=rig.position.x;
+  contact.material.opacity=mobile?.32:.5-pose.door*.18;
+  if(!RM){
+    dustA.rotation.y=t*.012; dustA.position.y=Math.sin(t*.20)*.16;
+    dustB.rotation.y=-t*.008; dustB.position.y=Math.cos(t*.16)*.12;
+  }
+  /* backdrop crossfade toward the active section's photo */
+  const want=window.__dorBg||'bg-hero';
+  Object.entries(bgPlanes).forEach(([id,m])=>{
+    const goal=id===want?.30:0;
+    m.material.opacity+=(goal-m.material.opacity)*(1-Math.exp(-dt*2.6));
+  });
+  layoutBackdrop(camZ);
+  camera.position.set(RM?0:mouseX*.32,.15+(RM?0:-mouseY*.20),camZ);
+  camera.lookAt(rig.position.x*.30,mobile?.62:.02,0);
+  if(composer && !isMobile()) composer.render();
+  else renderer.render(scene,camera);
+}
+frame();
+</script>
+</body>
+</html>
