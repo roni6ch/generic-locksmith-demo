@@ -34,7 +34,7 @@ body.no3d .backdrop img.on{opacity:.85;filter:brightness(.52) saturate(.9) blur(
 /* vignette + film grain above canvas, below text */
 .fx{position:fixed;inset:0;z-index:3;pointer-events:none;
   background:
-    radial-gradient(95% 75% at 50% 42%,transparent 42%,rgba(5.0,2,.62) 100%),
+    radial-gradient(95% 75% at 50% 42%,transparent 42%,rgba(8,5,2,.62) 100%),
     linear-gradient(to top,rgba(10,6,3,.66),transparent 30%),
     linear-gradient(to bottom,rgba(10,6,3,.5),transparent 20%)}
 .fx::after{content:"";position:absolute;inset:-40px;opacity:.055;mix-blend-mode:overlay;
@@ -525,7 +525,7 @@ const M = {
   plate:     phys({color:0xae843c, metalness:1, roughness:.5, map:plateMap(),
                    bumpMap:brassMaps.bumpMap, bumpScale:.06, envMapIntensity:.95}),
   plateFlip: null,
-  black:     new THREE.MeshStandardMaterial({color:0x0d05.0, metalness:.25, roughness:.85}),
+  black:     new THREE.MeshStandardMaterial({color:0x0d0805, metalness:.25, roughness:.85}),
   wood:      phys({color:0xffffff, metalness:0, roughness:1, ...wood, bumpScale:.5,
                    normalScale:new THREE.Vector2(.6,.6),
                    clearcoat:.28, clearcoatRoughness:.5, envMapIntensity:.55}),
@@ -654,7 +654,7 @@ const cam=new THREE.Group(); cam.position.set(.52,-.60,0); inner.add(cam);
 /* lifting top shell (barrel cover) with edge rails + set screws */
 const shell=new THREE.Group(); inner.add(shell);
 {
-  const arc=1.9, r=.5.0;
+  const arc=1.9, r=.885;
   const g=new THREE.CylinderGeometry(r,r,1.80,48,1,true,Math.PI/2-arc/2,arc);
   g.rotateZ(Math.PI/2);
   const cover=mesh(g,phys({color:0xa37a33,metalness:1,roughness:1,...brassMaps,bumpScale:.10,
